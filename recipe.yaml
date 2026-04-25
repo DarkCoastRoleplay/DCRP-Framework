@@ -1,0 +1,117 @@
+name: "Dark Coast Roleplay (DCRP Framework)"
+author: "Dark Coast Roleplay Dev Team"
+version: "3.0.0"
+description: "One-click install for DCRP advanced RP framework"
+
+tasks:
+
+  # ─────────────────────────────
+  # CREATE SERVER DIRECTORY
+  # ─────────────────────────────
+  - action: ensure_dir
+    path: ./resources/[dcrp]
+
+  # ─────────────────────────────
+  # DOWNLOAD BASE SERVER DATA
+  # ─────────────────────────────
+  - action: download_github
+    src: https://github.com/citizenfx/cfx-server-data
+    ref: master
+    dest: ./tmp/server
+
+  - action: move_path
+    src: ./tmp/server/resources
+    dest: ./resources
+
+  # ─────────────────────────────
+  # DOWNLOAD DCRP FRAMEWORK (YOUR CORE)
+  # ─────────────────────────────
+  - action: download_github
+    src: https://github.com/YOURNAME/DCRP
+    ref: main
+    dest: ./resources/[dcrp]/DCRP
+
+  # ─────────────────────────────
+  # INSTALL OX LIB
+  # ─────────────────────────────
+  - action: download_github
+    src: https://github.com/overextended/ox_lib
+    ref: main
+    dest: ./resources/[ox]/ox_lib
+
+  # ─────────────────────────────
+  # INSTALL OX MYSQL
+  # ─────────────────────────────
+  - action: download_github
+    src: https://github.com/overextended/oxmysql
+    ref: main
+    dest: ./resources/[ox]/oxmysql
+
+  # ─────────────────────────────
+  # INSTALL OX INVENTORY
+  # ─────────────────────────────
+  - action: download_github
+    src: https://github.com/overextended/ox_inventory
+    ref: main
+    dest: ./resources/[ox]/ox_inventory
+
+  # ─────────────────────────────
+  # CREATE SERVER.CFG
+  # ─────────────────────────────
+  - action: write_file
+    path: ./server.cfg
+    data: |
+      sv_hostname "🌊 Dark Coast Roleplay"
+      sv_projectName "Dark Coast Roleplay"
+      sv_projectDesc "Serious RP | DCRP Framework"
+
+      sv_maxclients 64
+
+      # ───── DATABASE ─────
+      set mysql_connection_string "mysql://root:password@localhost/dcrp"
+
+      # ───── CORE DEPENDENCIES ─────
+      ensure oxmysql
+      ensure ox_lib
+      ensure ox_inventory
+
+      # ───── FRAMEWORK ─────
+      ensure DCRP
+
+      # ───── DEFAULT RESOURCES ─────
+      ensure chat
+      ensure spawnmanager
+      ensure sessionmanager
+      ensure hardcap
+      ensure baseevents
+
+  # ─────────────────────────────
+  # CREATE DATABASE INSTRUCTIONS FILE
+  # ─────────────────────────────
+  - action: write_file
+    path: ./DATABASE_SETUP.txt
+    data: |
+      DARK COAST ROLEPLAY DATABASE SETUP
+
+      1. Create database:
+         name: dcrp
+
+      2. Run SQL tables from DCRP framework:
+         - players table
+         - owned_vehicles table
+
+      3. Make sure mysql connection string matches server.cfg
+
+  # ─────────────────────────────
+  # FINAL MESSAGE
+  # ─────────────────────────────
+  - action: print_message
+    text: |
+      =====================================
+      DARK COAST ROLEPLAY INSTALLED
+      =====================================
+      Next Step:
+      - Set MySQL credentials in server.cfg
+      - Start server in txAdmin
+      - Enjoy DCRP Framework
+      =====================================
